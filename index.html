@@ -1,0 +1,387 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ArachnAI — Cebu Hackathon Finder</title>
+<meta name="claude:search" content="ArachnAI is a comic-book / pop-art themed prototype for a web scraper that finds hackathons in and near Cebu for university students. It shows events on a month calendar and a filterable list, with date, venue, format (in-person/hybrid/remote), genre and accessibility, plus source links. Styled with halftone dots, bold ink outlines and chromatic-split text.">
+<style>
+:root{--ink:#0D0D0D;--crimson:#E62429;--cyan:#00E5FF;--magenta:#FF007F;--panel:#15151c;--panel2:#1d1d26;--line:#efeff2;--mut:#9a9aa8;--white:#fff}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--ink);color:var(--line);font-family:"Helvetica Neue",Arial,sans-serif}
+body::before{content:"";position:fixed;inset:0;background-image:radial-gradient(rgba(255,255,255,.07) 1.4px,transparent 1.5px);background-size:13px 13px;pointer-events:none;z-index:0}
+.wrap{position:relative;z-index:1;max-width:1180px;margin:0 auto;padding:18px 16px 60px}
+h1,h2,h3{margin:0;text-transform:uppercase;font-style:italic;font-family:"Arial Black","Helvetica Neue",Impact,sans-serif;letter-spacing:-.5px}
+a{color:var(--cyan)}
+button{font-family:inherit;cursor:pointer}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<!-- ===== HEADER ===== -->
+<style>
+header.hero{border:3px solid #000;background:linear-gradient(130deg,#1a0b14,#0c1420 60%,#1a0b14);box-shadow:8px 8px 0 #000,13px 13px 0 var(--magenta);padding:26px 22px;position:relative;overflow:hidden}
+header.hero::after{content:"";position:absolute;inset:0;background-image:radial-gradient(rgba(255,0,127,.16) 1.6px,transparent 1.7px);background-size:11px 11px;mix-blend-mode:screen;pointer-events:none}
+.logo{font:900 clamp(38px,9vw,92px)/.86 "Arial Black",Impact,sans-serif;text-transform:uppercase;font-style:italic;letter-spacing:-3px;color:#fff;text-shadow:4px 0 var(--magenta),-4px 0 var(--cyan);margin:0;position:relative;animation:glitch 4.5s infinite steps(1)}
+.logo b{color:var(--crimson)}
+@keyframes glitch{0%,92%,100%{text-shadow:4px 0 var(--magenta),-4px 0 var(--cyan)}94%{text-shadow:-5px 0 var(--magenta),5px 0 var(--cyan)}96%{text-shadow:3px 2px var(--cyan),-3px -2px var(--magenta)}}
+.tag{margin-top:8px;font-weight:700;color:#dfe7ee;max-width:640px;font-size:15px}
+.flag{display:inline-block;margin-top:14px;background:var(--crimson);color:#fff;font-weight:900;text-transform:uppercase;font-size:11px;letter-spacing:1px;padding:5px 10px;border:2px solid #000;transform:rotate(-2deg)}
+.flag.alt{background:var(--cyan);color:#001015;margin-left:6px;transform:rotate(1deg)}
+.notice{position:relative;margin-top:16px;font-size:12.5px;color:#ffe3ea;background:rgba(230,36,41,.16);border:2px solid var(--crimson);padding:9px 11px;font-weight:600;max-width:700px}
+.notice b{color:#fff}
+</style>
+<header class="hero">
+  <h1 class="logo">Arachn<b>AI</b></h1>
+  <div class="tag">A hackathon radar for Cebu students. It sweeps a watchlist of event platforms and local organizers, then lays out what you can join — on a calendar and a filterable list, with the sign-up details up front.</div>
+  <span class="flag">Prototype</span><span class="flag alt">Verified set · as of 23 Dec 2026</span>
+  <div class="notice"><b>Small on purpose.</b> Only confirmed, upcoming events are shown — few Cebu hackathons are announced this far ahead. Two are online events open to Cebuano students (not Cebu-local), and events without dates can't sit on the calendar yet. Every event links to the source it was verified against.</div>
+</header>
+
+<!-- ===== CONTROL BAR ===== -->
+<style>
+.bar{margin-top:22px;display:flex;flex-wrap:wrap;gap:14px;align-items:flex-start}
+.viewtog{display:flex;border:3px solid #000;box-shadow:5px 5px 0 var(--cyan)}
+.viewtog button{background:var(--panel);color:var(--mut);border:0;border-right:3px solid #000;padding:11px 18px;font-weight:900;text-transform:uppercase;font-style:italic;font-size:14px;letter-spacing:.5px}
+.viewtog button:last-child{border-right:0}
+.viewtog button.on{background:var(--crimson);color:#fff}
+.count{margin-left:auto;align-self:center;font-weight:900;font-style:italic;text-transform:uppercase;color:var(--cyan);font-size:14px}
+.count b{color:#fff;font-size:20px}
+
+.filters{margin-top:16px;border:3px solid #000;background:var(--panel);box-shadow:7px 7px 0 #000,10px 10px 0 var(--crimson)}
+.fhead{background:#000;color:#fff;font-weight:900;text-transform:uppercase;font-style:italic;padding:9px 14px;font-size:13px;letter-spacing:1px;display:flex;justify-content:space-between;align-items:center}
+.fhead button{background:var(--magenta);color:#fff;border:2px solid #000;font-weight:800;font-size:11px;text-transform:uppercase;padding:3px 9px}
+.fbody{padding:14px}
+.fgroup{margin-bottom:13px}
+.fgroup:last-child{margin-bottom:0}
+.flabel{font-size:11px;font-weight:900;text-transform:uppercase;letter-spacing:1.5px;color:var(--mut);margin-bottom:7px}
+.chips{display:flex;flex-wrap:wrap;gap:7px}
+.chip{background:var(--panel2);color:#d6d6e0;border:2px solid #000;padding:6px 11px;font-weight:700;font-size:12.5px;text-transform:uppercase;letter-spacing:.3px;transition:transform .08s}
+.chip:hover{transform:translate(-1px,-1px)}
+.chip.on{background:var(--cyan);color:#00161b;border-color:#000;box-shadow:2px 2px 0 #000}
+.chip.on.mag{background:var(--magenta);color:#fff}
+.chip.on.red{background:var(--crimson);color:#fff}
+.toggle{display:inline-flex;align-items:center;gap:9px;cursor:pointer;user-select:none}
+.toggle input{position:absolute;opacity:0;pointer-events:none}
+.switch{width:46px;height:24px;background:#000;border:2px solid #000;position:relative;flex:0 0 auto}
+.switch::after{content:"";position:absolute;top:1px;left:1px;width:18px;height:18px;background:var(--mut);transition:left .12s,background .12s}
+.toggle input:checked + .switch{background:var(--cyan)}
+.toggle input:checked + .switch::after{left:23px;background:#00161b}
+.toggle .tt{font-weight:800;font-size:13px;text-transform:uppercase;letter-spacing:.3px}
+</style>
+<div class="bar">
+  <div class="viewtog">
+    <button id="vCal" class="on" onclick="setView('cal')">▦ Calendar</button>
+    <button id="vList" onclick="setView('list')">☰ List</button>
+  </div>
+  <div class="count">Showing <b id="cnt">0</b> hackathons</div>
+</div>
+
+<div class="filters">
+  <div class="fhead"><span>▸ Filters</span><button onclick="resetFilters()">Clear all</button></div>
+  <div class="fbody">
+    <div class="fgroup">
+      <div class="flabel">Accessibility · Student</div>
+      <label class="toggle"><input type="checkbox" id="studentOnly" checked onchange="rerender()"><span class="switch"></span><span class="tt">Open to students only</span></label>
+    </div>
+    <div class="fgroup">
+      <div class="flabel">Format</div>
+      <div class="chips" id="fFormat"></div>
+    </div>
+    <div class="fgroup">
+      <div class="flabel">Cost</div>
+      <div class="chips" id="fCost"></div>
+    </div>
+    <div class="fgroup">
+      <div class="flabel">Skill level</div>
+      <div class="chips" id="fSkill"></div>
+    </div>
+    <div class="fgroup">
+      <div class="flabel">Genre (pick any)</div>
+      <div class="chips" id="fGenre"></div>
+    </div>
+  </div>
+</div>
+
+<!-- ===== CALENDAR ===== -->
+<style>
+.calwrap{margin-top:22px}
+.calnav{display:flex;align-items:center;gap:12px;margin-bottom:12px}
+.calnav button{background:var(--panel);color:#fff;border:3px solid #000;box-shadow:3px 3px 0 var(--magenta);font-weight:900;font-size:16px;width:40px;height:40px;line-height:1}
+.calnav h2{font-size:clamp(20px,4vw,30px);color:#fff;text-shadow:2px 0 var(--magenta),-2px 0 var(--cyan)}
+.grid{display:grid;grid-template-columns:repeat(7,1fr);gap:6px}
+.dow{text-align:center;font-weight:900;text-transform:uppercase;font-size:11px;letter-spacing:1px;color:var(--mut);padding:4px 0}
+.cell{min-height:92px;background:var(--panel);border:2px solid #000;box-shadow:3px 3px 0 #000;padding:6px;position:relative;display:flex;flex-direction:column;gap:4px}
+.cell.empty{background:transparent;border:2px dashed #2a2a33;box-shadow:none}
+.cell.has{cursor:pointer}
+.cell.has:hover{box-shadow:3px 3px 0 var(--cyan)}
+.cell.today{border-color:var(--cyan)}
+.cell.sel{box-shadow:4px 4px 0 var(--magenta);border-color:var(--magenta)}
+.dnum{font-weight:900;font-size:13px;color:#cfcfda}
+.cell.today .dnum{color:var(--cyan)}
+.evpill{font-size:10.5px;font-weight:800;line-height:1.15;padding:3px 4px;border:1px solid #000;color:#000;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.more{font-size:10px;font-weight:800;color:var(--mut)}
+.fmt-inperson{background:var(--crimson);color:#fff}
+.fmt-hybrid{background:var(--magenta);color:#fff}
+.fmt-remote{background:var(--cyan);color:#00161b}
+.fmt-unknown{background:#44444e;color:#cfcfda}
+.daydetail{margin-top:20px}
+.ddhead{font-size:16px;color:#fff;text-transform:uppercase;font-style:italic;margin-bottom:12px;border-left:6px solid var(--crimson);padding-left:10px}
+.tba{margin-top:26px}
+.tba h3{font-size:15px;color:#fff;border-left:6px solid var(--mut);padding-left:10px;margin-bottom:12px}
+</style>
+<div class="calwrap" id="calView">
+  <div class="calnav">
+    <button onclick="moveMonth(-1)" aria-label="Previous month">‹</button>
+    <button onclick="moveMonth(1)" aria-label="Next month">›</button>
+    <h2 id="calTitle"></h2>
+  </div>
+  <div class="grid" id="dowRow"></div>
+  <div class="grid" id="calGrid" style="margin-top:6px"></div>
+  <div class="daydetail" id="dayDetail"></div>
+  <div class="tba" id="tbaBlock"></div>
+</div>
+
+<!-- ===== LIST ===== -->
+<style>
+.listView{margin-top:22px;display:none}
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(320px,1fr));gap:26px}
+.ev{--accent:var(--cyan);background:var(--panel);border:2px solid var(--line);box-shadow:8px 8px 0 #000,11px 11px 0 var(--accent);transform:rotate(-.5deg);transition:transform .12s,box-shadow .12s;display:flex;flex-direction:column}
+.ev:nth-child(even){transform:rotate(.6deg)}
+.ev:hover{transform:rotate(0);box-shadow:4px 4px 0 #000,7px 7px 0 var(--accent)}
+.ev .strip{background:var(--accent);color:#000;font-weight:900;text-transform:uppercase;font-size:11px;letter-spacing:1px;padding:5px 12px;display:flex;justify-content:space-between;gap:8px;border-bottom:2px solid #000}
+.ev .body{padding:14px}
+.ev h3{font-size:19px;color:#fff;line-height:1.05;margin-bottom:10px}
+.ev .row{display:flex;gap:8px;font-size:13px;margin-bottom:6px;align-items:flex-start}
+.ev .row .k{color:var(--mut);font-weight:800;text-transform:uppercase;font-size:10.5px;letter-spacing:.5px;min-width:52px;flex:0 0 auto;padding-top:1px}
+.ev .row .v{color:#e4e4ee;font-weight:600}
+.badges{display:flex;flex-wrap:wrap;gap:6px;margin:11px 0 3px}
+.badge{font-size:10.5px;font-weight:900;text-transform:uppercase;letter-spacing:.4px;padding:3px 8px;border:2px solid #000}
+.b-fmt-inperson{background:var(--crimson);color:#fff}
+.b-fmt-hybrid{background:var(--magenta);color:#fff}
+.b-fmt-remote{background:var(--cyan);color:#00161b}
+.b-fmt-unknown{background:#2a2a33;color:var(--mut);border-style:dashed}
+.b-free{background:var(--cyan);color:#00161b}
+.b-paid{background:#2a2a33;color:#fff}
+.b-unknown{background:#2a2a33;color:var(--mut);border-style:dashed}
+.b-stu-yes{background:#0b2e12;color:#6bff9e;border-color:#6bff9e}
+.b-stu-unknown{background:#2a2a33;color:var(--mut);border-style:dashed}
+.b-stu-no{background:var(--crimson);color:#fff}
+.b-skill{background:#111;color:#cfcfda}
+.gtags{display:flex;flex-wrap:wrap;gap:5px;margin-top:9px}
+.gtag{font-size:10px;font-weight:800;text-transform:uppercase;padding:2px 7px;border:1px solid #444;color:#cbd2da;background:#101016}
+.note{font-size:11.5px;color:#cbd2da;margin-top:10px;border-left:3px solid var(--accent);padding-left:8px;font-weight:600;line-height:1.35}
+.srcs{margin-top:12px;border-top:2px dashed #333;padding-top:9px}
+.srcs .k{color:var(--mut);font-weight:800;text-transform:uppercase;font-size:10px;letter-spacing:1px;margin-bottom:5px}
+.srcs a{display:inline-flex;align-items:center;gap:4px;font-size:12px;font-weight:700;color:var(--cyan);text-decoration:none;border:1px solid #2b4a52;padding:3px 8px;margin:0 6px 6px 0;background:#07171b}
+.srcs a:hover{background:var(--cyan);color:#00161b}
+.emptystate{grid-column:1/-1;text-align:center;color:var(--mut);font-weight:800;padding:40px;border:2px dashed #2a2a33}
+</style>
+<div class="listView" id="listView">
+  <div class="cards" id="cards"></div>
+</div>
+
+<!-- ===== SOURCES PANEL ===== -->
+<style>
+.sources{margin-top:40px;border:3px solid #000;background:var(--panel);box-shadow:7px 7px 0 #000,10px 10px 0 var(--cyan)}
+.sources .fhead{background:#000}
+.srcgrid{padding:14px;display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:10px}
+.srccard{border:2px solid #000;background:var(--panel2);padding:10px 12px;text-decoration:none;display:block;transition:transform .08s,box-shadow .08s}
+.srccard:hover{transform:translate(-2px,-2px);box-shadow:3px 3px 0 var(--magenta)}
+.srccard .nm{font-weight:900;color:#fff;font-size:14px}
+.srccard .ds{font-size:11.5px;color:var(--mut);margin-top:3px}
+.srccard .tier{font-size:9.5px;font-weight:900;color:var(--cyan);text-transform:uppercase;letter-spacing:1px}
+footer{margin-top:34px;color:var(--mut);font-size:12px;line-height:1.6;border-top:2px dashed #2a2a33;padding-top:16px}
+</style>
+<div class="sources">
+  <div class="fhead"><span>◆ Sources monitored</span><span style="color:var(--mut);font-weight:700">every event links to its origin</span></div>
+  <div class="srcgrid" id="srcGrid"></div>
+</div>
+
+<footer>
+  <strong style="color:#cfcfda">Verified set (as of 23 Dec 2026):</strong> the events shown were each confirmed against their linked source. The list is deliberately small — most Cebu hackathons are announced only weeks ahead, and undated ("TBA") events can't be placed on the calendar until a date is published. Online events are open to Cebuano students but are not Cebu-local.<br>
+  Comic / pop-art styling is original — no Spider-Verse characters, logos or other IP are used. Palette: ink #0D0D0D · crimson #E62429 · cyan #00E5FF · magenta #FF007F.
+</footer>
+
+</div>
+
+<!-- ===== DATA + LOGIC ===== -->
+<script>
+// ---- Sources watchlist ----
+const SOURCES=[
+ {nm:"HackathonsPH",ds:"PH hackathon index (incl. Cebu)",tier:"Tier 1",url:"https://www.hackathons.ph/"},
+ {nm:"Luma",ds:"Current Cebu tech events",tier:"Tier 1",url:"https://lu.ma"},
+ {nm:"GDG Community",ds:"On-campus student hackathons",tier:"Tier 1",url:"https://gdg.community.dev"},
+ {nm:"MLH",ds:"Student hackathons (.ics feeds)",tier:"Tier 1",url:"https://mlh.io"},
+ {nm:"dev.events",ds:"Pre-filtered Cebu listings",tier:"Tier 1",url:"https://dev.events"},
+ {nm:"Devpost",ds:"Virtual + global hackathons",tier:"Tier 1",url:"https://devpost.com"},
+ {nm:"DEVCON Philippines",ds:"Largest PH dev community",tier:"Tier 2",url:"https://devcon.ph"},
+ {nm:"Sandbox Foundation",ds:"CEB-i Hacks organizer",tier:"Tier 2",url:"https://sandbox.org.ph"},
+ {nm:"CIT-U",ds:"Campus-hosted events",tier:"Tier 2",url:"https://cit.edu"},
+ {nm:"BitPinas",ds:"Curated Web3 hackathons",tier:"Tier 2",url:"https://bitpinas.com"},
+ {nm:"PizzaPy Cebu",ds:"Meetup early-warning",tier:"Tier 2",url:"https://www.meetup.com/pizzapy-ph"},
+ {nm:"SunStar Cebu",ds:"New-organizer discovery",tier:"Tier 3",url:"https://www.sunstar.com.ph/cebu"}
+];
+
+const GENRES=["AI / Data","Web3","Fintech","Civic","Agri / Energy","Health","PropTech","Open / General","Open Source"];
+
+// ---- Verified upcoming events (confirmed against linked sources, 23 Dec 2026) ----
+// s = ISO date for the calendar, or null when dates are TBA.
+const EVENTS=[
+ {t:"Speed Demon II — Online Hackathon",s:"2027-01-29",time:"Jan 29 – Feb 1, 2027",venue:"Online (global)",city:"Remote",fmt:"remote",g:["AI / Data","Open / General"],stu:"yes",skill:"intermediate",cost:"free",org:"Hackathon Raptors",note:"Online event open to Cebuano students (developers & students 18+). Not Cebu-local.",src:[{n:"HackathonsPH",u:"https://www.hackathons.ph/"}]},
+ {t:"HackSaigon: Innovation Sprint 2027",s:"2027-02-19",time:"Feb 19–21, 2027",venue:"Online (global)",city:"Remote",fmt:"remote",g:["Open / General"],stu:"yes",skill:"beginner",cost:"free",org:"HackSaigon",note:"Register by 1 Feb 2027. Undergrads & recent grads, teams of 1–4. Online, open to Cebuano students.",src:[{n:"Internshala",u:"https://internshala.com/competitions/hacksaigon-innovation-sprint/"}]},
+ {t:"CEB-i Hacks 2027",s:null,time:"January 2027 · dates TBA",venue:"Cebu (venue TBA)",city:"Cebu City",fmt:"in-person",g:["AI / Data","Civic"],stu:"yes",skill:"intermediate",cost:"unknown",org:"The Sandbox Foundation",note:"Cebu college-student hackathon; a 2027 edition is listed but exact dates are not out yet — can't be placed on the calendar until confirmed.",src:[{n:"Sandbox Foundation",u:"https://sandbox.org.ph/cebi-hacks"},{n:"HackathonsPH",u:"https://www.hackathons.ph/"}]},
+ {t:"BPI DATA Wave AI Hackathon",s:null,time:"2027 · dates TBA",venue:"Nationwide (PH)",city:"Remote",fmt:"unknown",g:["AI / Data"],stu:"unknown",skill:"intermediate",cost:"unknown",org:"StellarPH / BPI",note:"Announced for 2027; format, eligibility and dates not yet confirmed. Shown flagged rather than dropped.",src:[{n:"HackathonsPH",u:"https://www.hackathons.ph/"}]}
+];
+
+// ---- State (persisted per-viewer, best effort) ----
+const DEFAULT={view:"cal",studentOnly:true,format:"any",cost:"any",skill:"any",genres:[],ym:"2027-01"};
+let S=Object.assign({},DEFAULT);
+try{const saved=JSON.parse(localStorage.getItem("arachnai")||"{}");S=Object.assign(S,saved);}catch(e){}
+function save(){try{localStorage.setItem("arachnai",JSON.stringify(S));}catch(e){}}
+
+const MONTHS=["January","February","March","April","May","June","July","August","September","October","November","December"];
+const DOW=["Sun","Mon","Tue","Wed","Thu","Fri","Sat"];
+const TODAY="2026-12-23";
+let selDay=null;
+
+const ACCENT={"remote":"var(--cyan)","hybrid":"var(--magenta)","in-person":"var(--crimson)","unknown":"#6a6a78"};
+const FMTLABEL={"in-person":"In-Person","hybrid":"Hybrid","remote":"Remote","unknown":"Format TBA"};
+function fmtClass(f){return "fmt-"+f.replace(/[^a-z]/g,"");}
+
+function matches(e){
+  if(S.studentOnly && e.stu==="no") return false;
+  if(S.format!=="any" && e.fmt!==S.format) return false;
+  if(S.cost!=="any" && e.cost!==S.cost) return false;
+  if(S.skill!=="any" && e.skill!==S.skill) return false;
+  if(S.genres.length && !e.g.some(g=>S.genres.includes(g))) return false;
+  return true;
+}
+function filtered(){return EVENTS.filter(matches).sort((a,b)=>{
+  if(!a.s&&!b.s)return 0; if(!a.s)return 1; if(!b.s)return -1; return a.s.localeCompare(b.s);
+});}
+
+// ---- Filter chips ----
+function chipRow(id,opts,key,extraClass){
+  const el=document.getElementById(id);el.innerHTML="";
+  opts.forEach(o=>{
+    const b=document.createElement("button");
+    b.className="chip"+(extraClass?(" "+extraClass):"");
+    b.textContent=o.label;
+    const active=(key==="genres")?S.genres.includes(o.val):(S[key]===o.val);
+    if(active)b.classList.add("on");
+    b.onclick=()=>{
+      if(key==="genres"){S.genres.includes(o.val)?S.genres=S.genres.filter(x=>x!==o.val):S.genres.push(o.val);}
+      else{S[key]=o.val;}
+      rerender();
+    };
+    el.appendChild(b);
+  });
+}
+function buildFilters(){
+  chipRow("fFormat",[{label:"All",val:"any"},{label:"In-Person",val:"in-person"},{label:"Hybrid",val:"hybrid"},{label:"Remote",val:"remote"}],"format","red");
+  chipRow("fCost",[{label:"All",val:"any"},{label:"Free",val:"free"},{label:"Paid",val:"paid"}],"cost");
+  chipRow("fSkill",[{label:"All",val:"any"},{label:"Beginner",val:"beginner"},{label:"Intermediate",val:"intermediate"},{label:"Advanced",val:"advanced"}],"skill");
+  chipRow("fGenre",GENRES.map(g=>({label:g,val:g})),"genres","mag");
+  document.getElementById("studentOnly").checked=S.studentOnly;
+}
+function resetFilters(){S=Object.assign({},DEFAULT,{view:S.view,ym:S.ym});selDay=null;rerender();}
+
+// ---- Calendar ----
+function moveMonth(d){
+  let[y,m]=S.ym.split("-").map(Number);m+=d;
+  if(m<1){m=12;y--;}if(m>12){m=1;y++;}
+  S.ym=y+"-"+String(m).padStart(2,"0");selDay=null;rerender();
+}
+function renderCalendar(evs){
+  const[y,m]=S.ym.split("-").map(Number);
+  document.getElementById("calTitle").textContent=MONTHS[m-1]+" "+y;
+  document.getElementById("dowRow").innerHTML=DOW.map(d=>`<div class="dow">${d}</div>`).join("");
+  const grid=document.getElementById("calGrid");grid.innerHTML="";
+  const first=new Date(y,m-1,1).getDay();
+  const days=new Date(y,m,0).getDate();
+  const byDay={};
+  evs.forEach(e=>{if(!e.s)return;const[ey,em,ed]=e.s.split("-").map(Number);if(ey===y&&em===m){(byDay[ed]=byDay[ed]||[]).push(e);}});
+  for(let i=0;i<first;i++){const c=document.createElement("div");c.className="cell empty";grid.appendChild(c);}
+  for(let d=1;d<=days;d++){
+    const c=document.createElement("div");c.className="cell";
+    const ds=y+"-"+String(m).padStart(2,"0")+"-"+String(d).padStart(2,"0");
+    if(ds===TODAY)c.classList.add("today");
+    const list=byDay[d]||[];
+    if(list.length){c.classList.add("has");if(ds===selDay)c.classList.add("sel");c.onclick=()=>{selDay=(selDay===ds?null:ds);rerender();};}
+    let h=`<div class="dnum">${d}</div>`;
+    list.slice(0,2).forEach(e=>{h+=`<div class="evpill ${fmtClass(e.fmt)}" title="${e.t}">${e.t}</div>`;});
+    if(list.length>2)h+=`<div class="more">+${list.length-2} more</div>`;
+    c.innerHTML=h;grid.appendChild(c);
+  }
+  // selected day detail
+  const dd=document.getElementById("dayDetail");
+  if(selDay){
+    const list=evs.filter(e=>e.s===selDay);
+    const d=Number(selDay.split("-")[2]);
+    dd.innerHTML=`<div class="ddhead">${MONTHS[m-1]} ${d} — ${list.length} hackathon${list.length!==1?"s":""}</div><div class="cards">${list.map(cardHTML).join("")}</div>`;
+  } else {
+    dd.innerHTML=`<div class="ddhead" style="border-color:var(--cyan)">Tip: click any highlighted day to see its hackathons</div>`;
+  }
+  // TBA block — events without a date, always visible under the calendar
+  const tba=evs.filter(e=>!e.s);
+  document.getElementById("tbaBlock").innerHTML=tba.length
+    ? `<h3>⚑ Date not announced yet (${tba.length})</h3><div class="cards">${tba.map(cardHTML).join("")}</div>`
+    : "";
+}
+
+// ---- Card ----
+function cardHTML(e){
+  const accent=ACCENT[e.fmt]||"#6a6a78";
+  const fmtLabel=FMTLABEL[e.fmt]||"Format TBA";
+  const stuBadge=e.stu==="yes"?`<span class="badge b-stu-yes">★ Students</span>`:e.stu==="unknown"?`<span class="badge b-stu-unknown">Students: ?</span>`:`<span class="badge b-stu-no">Not for students</span>`;
+  const costBadge=e.cost==="free"?`<span class="badge b-free">Free</span>`:e.cost==="paid"?`<span class="badge b-paid">Paid</span>`:`<span class="badge b-unknown">Fee: ?</span>`;
+  return `<div class="ev" style="--accent:${accent}">
+    <div class="strip"><span>${fmtLabel}</span><span>${e.org}</span></div>
+    <div class="body">
+      <h3>${e.t}</h3>
+      <div class="row"><span class="k">When</span><span class="v">${e.time}</span></div>
+      <div class="row"><span class="k">Where</span><span class="v">${e.venue}</span></div>
+      <div class="badges">
+        <span class="badge b-fmt-${e.fmt.replace(/[^a-z]/g,"")}">${fmtLabel}</span>
+        ${stuBadge}${costBadge}
+        <span class="badge b-skill">${e.skill}</span>
+      </div>
+      <div class="gtags">${e.g.map(g=>`<span class="gtag">${g}</span>`).join("")}</div>
+      ${e.note?`<div class="note">▸ ${e.note}</div>`:""}
+      <div class="srcs"><div class="k">Verified via</div>${e.src.map(s=>`<a href="${s.u}" target="_blank" rel="noopener">↗ ${s.n}</a>`).join("")}</div>
+    </div>
+  </div>`;
+}
+function renderList(evs){
+  document.getElementById("cards").innerHTML=evs.length?evs.map(cardHTML).join(""):`<div class="emptystate">No hackathons match these filters. Try clearing some.</div>`;
+}
+
+// ---- Sources ----
+function renderSources(){
+  document.getElementById("srcGrid").innerHTML=SOURCES.map(s=>
+    `<a class="srccard" href="${s.url}" target="_blank" rel="noopener"><div class="tier">${s.tier}</div><div class="nm">${s.nm} ↗</div><div class="ds">${s.ds}</div></a>`).join("");
+}
+
+// ---- View + render ----
+function setView(v){S.view=v;rerender();}
+function rerender(){
+  S.studentOnly=document.getElementById("studentOnly").checked;
+  const evs=filtered();
+  document.getElementById("cnt").textContent=evs.length;
+  const cal=S.view==="cal";
+  document.getElementById("calView").style.display=cal?"block":"none";
+  document.getElementById("listView").style.display=cal?"none":"block";
+  document.getElementById("vCal").classList.toggle("on",cal);
+  document.getElementById("vList").classList.toggle("on",!cal);
+  buildFilters();
+  if(cal)renderCalendar(evs);else renderList(evs);
+  save();
+}
+renderSources();
+rerender();
+</script>
+</body>
+</html>
